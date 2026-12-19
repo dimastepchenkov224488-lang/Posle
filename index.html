@@ -104,11 +104,8 @@
  </div>
  <div id="footer" style="display:none"></div>
 </div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
 (()=> { try {
 const root=document.getElementById('game');
 if(!THREE){document.getElementById('hint').innerHTML='Для запуска нужен интернет<br><small>Не удалось загрузить 3D-движок</small>';return;}
@@ -321,22 +318,6 @@ function makePerson(){
 }
 const player=makePerson();player.position.set(0,0,5);scene.add(player);
 const gun=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,.72),mat(0x252a28));gun.position.set(.42,1.42,.28);player.add(gun);
-let playerMixer=null, playerActions={}, activePlayerAction=null;
-import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(({GLTFLoader})=>{const soldierLoader=new GLTFLoader();soldierLoader.load("https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb",gltf=>{
- const model=gltf.scene;
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness??.8);o.material.metalness=Math.min(.12,o.material.metalness??0);}}});
- const bounds=new THREE.Box3().setFromObject(model), size=bounds.getSize(new THREE.Vector3()), center=bounds.getCenter(new THREE.Vector3());
- const scale=2.12/Math.max(size.y,.001);model.scale.setScalar(scale);
- model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
- for(const child of [...player.children])if(child!==gun)player.remove(child);
- player.add(model);player.userData.legs=[];player.userData.arms=[];
- playerMixer=new THREE.AnimationMixer(model);
- for(const clip of gltf.animations){const action=playerMixer.clipAction(clip);playerActions[clip.name.toLowerCase()]=action;}
- const idle=playerActions.idle||Object.values(playerActions)[0];
- if(idle){idle.play();activePlayerAction=idle;}
- toast("Загружена новая модель выжившего");
-},undefined,error=>{console.warn("Soldier model failed to load; using fallback character",error);toast("Модель не загрузилась — временный персонаж");});}).catch(error=>{console.warn("GLTFLoader unavailable; using fallback character",error);});
-
 // First enterable location: a small looted corner shop.
 // The doorway is represented by a glowing marker; interaction moves the survivor inside.
 const shopOutside = new THREE.Vector3(7.8,0,-3.5);
@@ -422,12 +403,11 @@ sun.intensity=.35+1.9*Math.max(0,Math.sin(phase));
 scene.background.setHSL(.30,.10,.34+.18*Math.max(0,Math.sin(phase)));
 let forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let move=right.multiplyScalar(ix).add(forward.multiplyScalar(-iy));
 if(move.lengthSq()>.01){
- move.normalize();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);const wanted=playerActions[sprint?'run':'walk']||playerActions.idle;if(wanted&&wanted!==activePlayerAction){if(activePlayerAction)activePlayerAction.fadeOut(.18);wanted.reset().fadeIn(.18).play();activePlayerAction=wanted;}
+ move.normalize();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);
  const gait=worldTime* (sprint?13:8);
- player.userData.legs?.forEach((leg,i)=>{leg.rotation.x=Math.sin(gait+i*Math.PI)*.48;});
- player.userData.arms?.forEach((arm,i)=>{arm.rotation.x=-Math.sin(gait+i*Math.PI)*.28;});
+ player.userData.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(gait+i*Math.PI)*.48;});
+ player.userData.arms.forEach((arm,i)=>{arm.rotation.x=-Math.sin(gait+i*Math.PI)*.28;});
 }else{
- const idle=playerActions.idle;if(idle&&idle!==activePlayerAction){if(activePlayerAction)activePlayerAction.fadeOut(.18);idle.reset().fadeIn(.18).play();activePlayerAction=idle;}
  player.userData.legs?.forEach(leg=>leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt));
  player.userData.arms?.forEach(arm=>arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,8,dt));
 }
@@ -439,7 +419,7 @@ let nearDoor=(!insideShop&&player.position.distanceTo(shopOutside)<3)||(insideSh
 if(hp<=0){document.getElementById('hint').innerHTML='ТЫ ПОГИБ<br><small>Обнови страницу, чтобы начать заново</small>';joy={x:0,y:0};}
 if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0;}
 hud();}
-function loop(){requestAnimationFrame(loop);try{let dt=Math.min(clock.getDelta(),.04);if(hp>0)update(dt);if(playerMixer)playerMixer.update(dt);renderer.render(scene,camera);}catch(err){const h=document.getElementById('hint');h.innerHTML='ОШИБКА ИГРЫ<br><small>'+String(err.message||err)+'</small>';console.error(err);}}hud();loop();
+function loop(){requestAnimationFrame(loop);try{let dt=Math.min(clock.getDelta(),.04);if(hp>0)update(dt);renderer.render(scene,camera);}catch(err){const h=document.getElementById('hint');h.innerHTML='ОШИБКА ИГРЫ<br><small>'+String(err.message||err)+'</small>';console.error(err);}}hud();loop();
 function resizeGame(){
  const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
