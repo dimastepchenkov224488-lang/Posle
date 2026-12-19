@@ -335,7 +335,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
  const idle=playerActions.idle||Object.values(playerActions)[0];
  if(idle){idle.play();activePlayerAction=idle;}
  toast("Загружена новая модель выжившего");
-},undefined,error=>{console.warn("Soldier model failed to load; using fallback character",error);toast("Модель не загрузилась — временный персонаж");});.catch(error=>{console.warn("GLTFLoader unavailable; using fallback character",error);});
+},undefined,error=>{console.warn("Soldier model failed to load; using fallback character",error);toast("Модель не загрузилась — временный персонаж");});}).catch(error=>{console.warn("GLTFLoader unavailable; using fallback character",error);});
 
 // First enterable location: a small looted corner shop.
 // The doorway is represented by a glowing marker; interaction moves the survivor inside.
