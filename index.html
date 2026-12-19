@@ -426,6 +426,7 @@ if(move.lengthSq()>.01){
  player.userData.legs?.forEach((leg,i)=>{leg.rotation.x=Math.sin(gait+i*Math.PI)*.48;});
  player.userData.arms?.forEach((arm,i)=>{arm.rotation.x=-Math.sin(gait+i*Math.PI)*.28;});
 }else{
+ const idle=playerActions.idle;if(idle&&idle!==activePlayerAction){if(activePlayerAction)activePlayerAction.fadeOut(.18);idle.reset().fadeIn(.18).play();activePlayerAction=idle;}
  player.userData.legs?.forEach(leg=>leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt));
  player.userData.arms?.forEach(arm=>arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,8,dt));
 }
