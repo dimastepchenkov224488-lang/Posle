@@ -109,7 +109,6 @@
 </script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 (()=> { try {
 const root=document.getElementById('game');
 if(!THREE){document.getElementById('hint').innerHTML='Для запуска нужен интернет<br><small>Не удалось загрузить 3D-движок</small>';return;}
@@ -323,8 +322,7 @@ function makePerson(){
 const player=makePerson();player.position.set(0,0,5);scene.add(player);
 const gun=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,.72),mat(0x252a28));gun.position.set(.42,1.42,.28);player.add(gun);
 let playerMixer=null, playerActions={}, activePlayerAction=null;
-const soldierLoader=new GLTFLoader();
-soldierLoader.load("https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb",gltf=>{
+import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(({GLTFLoader})=>{const soldierLoader=new GLTFLoader();soldierLoader.load("https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb",gltf=>{
  const model=gltf.scene;
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.72,o.material.roughness??.8);o.material.metalness=Math.min(.12,o.material.metalness??0);}}});
  const bounds=new THREE.Box3().setFromObject(model), size=bounds.getSize(new THREE.Vector3()), center=bounds.getCenter(new THREE.Vector3());
@@ -337,7 +335,7 @@ soldierLoader.load("https://raw.githubusercontent.com/mrdoob/three.js/dev/exampl
  const idle=playerActions.idle||Object.values(playerActions)[0];
  if(idle){idle.play();activePlayerAction=idle;}
  toast("Загружена новая модель выжившего");
-},undefined,error=>{console.warn("Soldier model failed to load; using fallback character",error);toast("Модель не загрузилась — временный персонаж");});
+},undefined,error=>{console.warn("Soldier model failed to load; using fallback character",error);toast("Модель не загрузилась — временный персонаж");});.catch(error=>{console.warn("GLTFLoader unavailable; using fallback character",error);});
 
 // First enterable location: a small looted corner shop.
 // The doorway is represented by a glowing marker; interaction moves the survivor inside.
